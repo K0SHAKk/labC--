@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: write
-
+ 
 jobs:
   build:
     name: Build (${{ matrix.os }})
@@ -74,3 +74,4 @@ jobs:
         with:
           generate_release_notes: true
           files: release-files/*
+

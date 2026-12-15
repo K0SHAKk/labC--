@@ -1,5 +1,6 @@
 {
-    "files.associations": {
-        "iostream": "cpp"
-    }
+    "git.autofetch": true,
+    "git.enableSmartCommit": false,
+    "git.confirmSync": true,
+    "scm.defaultViewMode": "tree"
 }

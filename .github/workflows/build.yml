@@ -1,0 +1,77 @@
+name: Build and release physics
+
+on:
+  push:
+    branches: [lab-5]
+    tags: ['v*']
+  pull_request:
+    branches: [lab-5]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+ 
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: physics-linux
+            executable: build-ci/physics
+          - os: windows-latest
+            artifact: physics-windows
+            executable: build-ci/Release/physics.exe
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev libfreetype-dev
+      - name: Configure
+        run: >-
+          cmake -S . -B build-ci
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_DISABLE_FIND_PACKAGE_SFML=ON
+          -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER
+          -DSFML_BUILD_EXAMPLES=OFF
+          -DSFML_BUILD_DOC=OFF
+      - name: Build
+        run: cmake --build build-ci --config Release --parallel 2
+      - name: Prepare Linux package
+        if: runner.os == 'Linux'
+        run: tar -czf physics-linux.tar.gz -C build-ci physics
+      - name: Prepare Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path build-ci/Release/physics.exe -DestinationPath physics-windows.zip
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            physics-linux.tar.gz
+            physics-windows.zip
+
+  release:
+    name: Create GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-files/*
+

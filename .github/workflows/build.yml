@@ -1,0 +1,108 @@
+name: C++ CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_on_Ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake dpkg-dev
+
+      - name: Build Project
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel 2
+
+      - name: Run Demo
+        run: ./build/lab6
+
+      - name: Create DEB package
+        run: |
+          version="0.0.${GITHUB_RUN_NUMBER}"
+          mkdir -p package/DEBIAN package/usr/bin
+          cp build/lab6 package/usr/bin/lab6
+          cat > package/DEBIAN/control <<EOF
+          Package: lab6
+          Version: ${version}
+          Section: graphics
+          Priority: optional
+          Architecture: amd64
+          Maintainer: K0SHAKk
+          Description: Vector editor architecture laboratory project
+          EOF
+          dpkg-deb --build package "lab6-${version}-Linux.deb"
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-deb
+          path: lab6-*.deb
+          if-no-files-found: error
+
+  build_on_Windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Build Project
+        shell: pwsh
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run Demo
+        shell: pwsh
+        run: ./build/Release/lab6.exe
+
+      - name: Create ZIP package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item build/Release/lab6.exe package/lab6.exe
+          Compress-Archive -Path package/* -DestinationPath "lab6-0.0.${env:GITHUB_RUN_NUMBER}-Windows.zip"
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-zip
+          path: lab6-*.zip
+          if-no-files-found: error
+
+  create_release:
+    name: Create Release
+    needs: [build_on_Ubuntu, build_on_Windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download DEB and ZIP
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lab6-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lab6-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Lab6 Release ${{ github.run_number }}
+          draft: false
+          prerelease: false
+          files: release-assets/*
+          fail_on_unmatched_files: true

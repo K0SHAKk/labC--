@@ -13,11 +13,12 @@ EditorController::EditorController(Document& document, const ConsoleView& view,
 }
 
 void EditorController::importDocument(const std::string& path) {
+    // Загружаем новый документ.
     auto loadedDocument = storage_.load(path);
     if (!loadedDocument) {
         throw std::runtime_error("Storage returned an empty document pointer");
     }
-    // Заменяем содержимое модели, сохраняя сам объект и ссылки на него.
+    // Заменяем содержимое текущего документа.
     document_ = std::move(*loadedDocument);
     view_.show(document_);
 }
@@ -27,16 +28,19 @@ void EditorController::exportDocument(const std::string& path) const {
 }
 
 void EditorController::newDocument() {
+    // Начинаем работу с пустым документом.
     document_.clear();
     view_.show(document_);
 }
 
 void EditorController::addShape(std::unique_ptr<Shape> shape) {
+    // Добавляем фигуру и обновляем экран.
     document_.addShape(std::move(shape));
     view_.show(document_);
 }
 
 bool EditorController::removeShape(std::size_t index) {
+    // Возвращаем false, если фигуры нет.
     if (!document_.removeShape(index)) {
         return false;
     }

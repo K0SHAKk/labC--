@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(bayan LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Boost REQUIRED COMPONENTS program_options filesystem)
+add_executable(bayan main.cpp)
+target_link_libraries(bayan PRIVATE Boost::program_options Boost::filesystem)

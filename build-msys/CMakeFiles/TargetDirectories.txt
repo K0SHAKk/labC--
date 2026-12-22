@@ -1,0 +1,3 @@
+C:/Users/k0sha/Desktop/labs_all/prog/lab7/build-msys/CMakeFiles/bayan.dir
+C:/Users/k0sha/Desktop/labs_all/prog/lab7/build-msys/CMakeFiles/edit_cache.dir
+C:/Users/k0sha/Desktop/labs_all/prog/lab7/build-msys/CMakeFiles/rebuild_cache.dir

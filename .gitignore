@@ -1,0 +1,40 @@
+# CMake build directories and generated files
+/build*/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+CMakeUserPresets.json
+
+# Compiled binaries and libraries
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.so.*
+*.a
+*.lib
+*.pdb
+*.ilk
+
+# Generated release packages and staging directories
+/package/
+/release-assets/
+/debian/
+/lab7-*.deb
+/lab7-*.zip
+
+# Local editor settings and temporary files
+/.vs/
+/.vscode/
+/tmp/
+*.log
+*.tmp
+*.swp
+~$*
+.DS_Store
+Thumbs.db
